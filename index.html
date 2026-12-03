@@ -1,20 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
 <title>JARVIS AI</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;background:#050b16;color:#00d9ff;
-font-family:Arial,sans-serif;text-align:center;
-min-height:100vh;padding:35px 18px;
+body{margin:0;min-height:100vh;background:radial-gradient(circle,#12334c,#050b16 70%);color:#e9faff;font-family:Arial,sans-serif;text-align:center;padding:25px 18px}
+h1{letter-spacing:9px;color:#56e7ff;font-size:36px}
+p{color:#9bb8ca}
+.orb{width:200px;height:200px;border:2px solid #56e7ff;border-radius:50%;margin:45px auto;display:grid;place-items:center;box-shadow:0 0 35px #00cfff66,inset 0 0 35px #00cfff44;animation:pulse 3s infinite}
+.orb span{font-size:65px;color:#56e7ff}
+@keyframes pulse{50%{box-shadow:0 0 65px #00cfff99,inset 0 0 45px #00cfff66}}
+button{background:#10344a;color:white;border:1px solid #56e7ff;border-radius:13px;padding:15px;margin:6px;font-size:15px}
+#mic{width:100%;background:#087c9a;font-size:18px}
+.panel{background:#102235;border:1px solid #31536a;border-radius:15px;padding:17px;margin-top:20px}
+#status{color:#56e7ff;letter-spacing:2px}
+#transcript{min-height:45px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+<div class="orb"><span>◉</span></div>
+<div id="status">SYSTEM STANDBY</div>
+<br>
+<button id="mic">🎙 ACTIVATE JARVIS</button>
+<div class="panel">
+<h3>VOICE TRANSCRIPT</h3>
+<div id="transcript">Ready for your command, sir.</div>
+</div>
+<div class="panel">
+<button onclick="command('time')">🕒 TIME</button>
+<button onclick="command('date')">📅 DATE</button>
+<button onclick="command('help')">❔ HELP</button>
+<button onclick="stopVoice()">🔇 STOP</button>
+</div>
+<p>Try: Hello Jarvis, open YouTube, search for Oman weather.</p>
+<script>
+const statusText=document.getElementById('status');
+const transcript=document.getElementById('transcript');
+const mic=document.getElementById('mic');
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false;
+function speak(text){
+ transcript.textContent=text;
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang='en-US';
+ voice.pitch=.85;
+ voice.rate=.95;
+ voice.onstart=()=>statusText.textContent='JARVIS SPEAKING';
+ voice.onend=()=>statusText.textContent='SYSTEM STANDBY';
+ speechSynthesis.speak(voice);
 }
-h1{font-size:38px;letter-spacing:8px;margin-top:35px}
-p{color:#8daec5}
-.core{
-width:190px;height:190px;border:3px solid #00cfff;
-border-radius:50%;margin:45px auto;
-display:grid;place-items:center;
-box-shadow:0 0 25px
+function command(input){
+ const q=input.toLowerCase();
+ if(q==='time'||q.includes('time')){
+ speak('The time is '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}));
+ }else if(q==='date'||q.includes('date')||q.includes('today')){
+ speak('Today is '+new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}));
+ }else if(q==='help'||q.includes('what can you do')){
+ speak('I can tell you the time and date, open websites and search the web.');
+ }else if(q.includes('hello')||q.includes('hi jarvis')){
+ speak('Hello sir. JARVIS is online. How may I help you?');
+ }else if(q.includes('who are you')){
+ speak('I am JARVIS, your personal assistant.');
+ }else if(q.includes('youtube')){
+ speak('Opening YouTube.');
+ window.open('https://www.youtube.com','_blank');
+ }else if(q.includes('google')){
+ speak('Opening Google.');
+ window.open('https://www.google.com','_blank');
+ }else if(q.includes('instagram')){
+ speak('Opening Instagram.');
+ window.open('https://www.instagram.com','_blank');
+ }else if(q.startsWith('search')){
+ const term=q.replace(/^search( for)?/,'').trim();
+ speak('Searching the web for '+term);
+ window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank');
+ }else{
+ speak('I heard '+input+'. I need an AI connection to answer more advanced questions.');
+ }
+}
+function stopVoice(){
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ statusText.textContent='SYSTEM STANDBY';
+}
+mic.onclick=()=>{
+ if(!Speech){speak('Please use Google Chrome and allow microphone access.');return}
+ if(listening){return}
+ const recognition=new Speech();
+ recognition.lang='en-US';
+ recognition.onstart=()=>{listening=true;statusText.textContent='LISTENING';mic.textContent='LISTENING...'};
+ recognition.onresult=e=>command(e.results[0][0].transcript);
+ recognition.onerror=()=>speak('Microphone error. Please check microphone permission.');
+ recognition.onend=()=>{listening=false;mic.textContent='🎙 ACTIVATE JARVIS';if(statusText.textContent==='LISTENING')statusText.textContent='SYSTEM STANDBY'};
+ recognition.start();
+};
+</script>
+</body>
+</html>
+
